@@ -1,0 +1,11 @@
+{
+  "domain": "smart_thermostat",
+  "name": "smart_thermostat Integration",
+  "codeowners": ["@sirmrak"],
+  "config_flow": true,
+  "documentation": "https://github.com/sirmrak/smart_thermostat",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "version": "1.0.0"
+}
