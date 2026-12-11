@@ -1,66 +1,136 @@
-# smart_thermostat Integration for Home Assistant
+# Smart Thermostat for Home Assistant
 
-[![GitHub Release][releases-shield]][releases]
-[![GitHub Activity][commits-shield]][commits]
-[![License][license-shield]](LICENSE)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/default)
+[![GitHub Release](https://img.shields.io/github/v/release/sirmrak/smart_thermostat)](https://github.com/sirmrak/smart_thermostat/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[![hacs][hacsbadge]][hacs]
+**Smart Thermostat** — это двухконтурная климатическая система для Home Assistant, объединяющая комнатные термометры в промышленный виртуальный **ПИД-термостат (Контур 1)** и управляющая исполнительными устройствами через специализированные актуаторы (**Контур 2**):
+1. **Батареи отопления с термоголовками (TRV)** — пошаговый импульсный алгоритм сдвига уставки (**Nudge / Circuit 2**) с защитой механизма и батареек.
+2. **Вентиляторы и компьютерные кулеры (PWM)** — прямое пропорциональное ШИМ-управление скоростью (через `light`, `fan` или `number`) с защитой от остановки мотора (stall protection).
 
-Integration for Home Assistant to control smart_thermostat devices.
+---
 
-## Installation
+## 🌟 Ключевые особенности
 
-### HACS (Recommended)
+### 1. Контур 1: Виртуальный комнатный ПИД-термостат
+* **Усреднение датчиков**: автоматическое создание и привязка вспомогательного сенсора `min_max` (среднее значение по нескольким термометрам комнаты).
+* **Истинный безударный переход (True Bumpless Transfer)**: при отключении ручного режима (`manual_mode`) регулятор не совершает скачков — интеграл ($I$) рассчитывается с компенсацией текущего пропорционального компонента ($P$), обеспечивая продолжение регулирования строго от текущего выхода.
+* **Фильтрованная производная ($D$-составляющая)**: расчёт ведётся по изменению температуры процесса ($\frac{d(PV)}{dt}$), а настраиваемый цифровой фильтр низких частот (`d_filter`) отсекает шум и ступени дискретных отчётов беспроводных термометров.
+* **Conditional Anti-Windup**: ограничение накопления интеграла при насыщении выхода (0% или 100%).
+* **Зона нечувствительности по температуре (`error_deadband`)**: исключение микро-дрейфа при околонулевой ошибке.
+* **Настраиваемые режимы**: термостат можно сконфигурировать как «Только нагрев», «Только охлаждение» или «Нагрев и охлаждение», а также задать границы шкалы уставки и её шаг.
+* **Восстановление состояния**: сохранение уставки, режима работы и пресетов при перезагрузке Home Assistant.
 
-1. Open HACS in Home Assistant
-2. Go to "Integrations"
-3. Click "+" button
-4. Search for "smart_thermostat"
-5. Click "Install"
-6. Restart Home Assistant
+### 2. Контур 2: Исполнительные механизмы (Subentries)
 
-### Manual Installation
+Каждый термостат комнаты является родительской записью (`ConfigEntry`), к которой привязываются дочерние актуаторы (`Subentries`):
 
-1. Copy `custom_components/smart_thermostat` folder to your Home Assistant `custom_components` directory
-2. Restart Home Assistant
-3. Go to Settings > Devices & Services > Add Integration
-4. Search for "smart_thermostat"
+#### 🚰 Радиатор отопления (TRV Actuator)
+* **Алгоритм Nudge (импульсный доводчик)**: обход ограничений закрытых прошивок Zigbee/Z-Wave термоголовок (Tuya, Moes, Danfoss, Sonoff и др.), не имеющих прямого управления процентом открытия штока.
+* **Двухступенчатый реверс через нейтраль ($+0.5 \rightarrow 0.0 \rightarrow -0.5$)**: защита механики редуктора термоголовки от гидроударов и заклинивания при резкой смене направления.
+* **Удержание температуры при `OFF`**: если мастер-термостат выключен, радиатор непрерывно синхронизирует уставку TRV с её собственной температурой ($offset = 0$), гарантируя закрытие клапана без лишних радиокоманд.
+* **Пропорциональное масштабирование (`max_position`)**: выход ПИД ($0 \dots 100\%$) плавно масштабируется под физический ход конкретного клапана.
+* **Автономный доводчик**: собственный периодический таймер радиатора проверяет рассогласование штока и продолжает шагать к цели с паузой `hold_off`, даже если мастер-термостат больше не генерирует новых событий.
 
-## Configuration
+#### 🌀 Вентилятор / Кулер (PWM Actuator)
+* **Прямое пропорциональное ШИМ-управление**: выход ПИД ($0 \dots 100\%$) транслируется в скорость вращения:
+  - `light` $\rightarrow$ `brightness` (0..255);
+  - `fan` $\rightarrow$ `percentage` (0..100);
+  - `number` $\rightarrow$ `value` (0..100).
+* **Защита от остановки (Stall Protection)**: настройка `min_speed` задаёт минимальный порог старта мотора (например, $25\%$), предотвращая гудение и перегрев обмоток на околонулевых токах.
+* **Ограничение максимальной скорости (`max_speed`)**: ограничение шума на верхних оборотах.
+* **Фильтрация команд (`hold_off` и `deadband`)**: предотвращение перегрузки шины Home Assistant частыми вызовами сервисов.
 
-After installation, configure the integration through the Home Assistant UI:
+---
 
-1. Go to Settings > Devices & Services
-2. Click "Add Integration"
-3. Search for "smart_thermostat"
-4. Follow the configuration steps
+## 📐 Архитектура проекта
 
-## Features
+```text
+[ Датчики комнаты ] ───► [ min_max усреднитель ]
+                                │
+                                ▼
+         ┌──────────────────────────────────────────────┐
+         │     КОНТУР 1: Термостат комнаты (PID)        │
+         │  • Цикл 1 сек                                │
+         │  • Формула: Output = P + I + D (0...100%)    │
+         │  • Bumpless Manual Mode                      │
+         └──────────────────────┬───────────────────────┘
+                                │
+                                │ Атрибут: position (0...100%)
+                                ▼
+         ┌──────────────────────────────────────────────┐
+         │     КОНТУР 2: Исполнительные механизмы       │
+         │                                              │
+         │  ► РАДИАТОР (TRV Nudge):                     │
+         │    - Сверка с датчиком штока клапана         │
+         │    - Шаги уставки TRV (hold_off, deadband)   │
+         │                                              │
+         │  ► КУЛЕР (PWM Fan Control):                  │
+         │    - Прямое управление мощностью (light/fan) │
+         │    - Min/Max speed scaling                   │
+         └──────────────────────────────────────────────┘
+```
 
-- Feature 1
-- Feature 2
-- Feature 3
+---
 
-## Development
+## 📦 Установка
 
-### Beta Versions
+### Вариант 1: Через HACS (Рекомендуется)
+1. Откройте **HACS** $\rightarrow$ **Интеграции**.
+2. В правом верхнем углу нажмите меню (три точки) $\rightarrow$ **Пользовательские репозитории**.
+3. В поле URL вставьте: `https://github.com/sirmrak/smart_thermostat`
+4. Тип: **Интеграция**.
+5. Нажмите **Добавить**, найдите в поиске **Smart Thermostat** и нажмите **Установить**.
+6. Перезапустите Home Assistant.
 
-To test beta versions:
-1. Enable "Show beta versions" in HACS settings
-2. Update the integration to the latest beta version
+### Вариант 2: Ручная установка
+1. Скачайте архив репозитория.
+2. Скопируйте папку `custom_components/smart_thermostat` в директорию `/config/custom_components/` вашего Home Assistant.
+3. Перезапустите Home Assistant.
 
-### Contributing
+---
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+## 🚀 Настройка
 
-## License
+### Шаг 1: Создание термостата комнаты
+1. Перейдите в **Настройки** $\rightarrow$ **Устройства и службы** $\rightarrow$ **Добавить интеграцию**.
+2. Найдите **Smart Thermostat**.
+3. Заполните параметры:
+   - **Имя термостата**: например, *«Гостиная»*.
+   - **Датчики температуры комнаты**: выберите один или несколько термометров.
+   - **Поддерживаемые режимы**: *Нагрев и охлаждение*, *Только нагрев* или *Только охлаждение*.
+   - **Границы и шаг шкалы**: минимальная/максимальная уставка и шаг регулятора.
+   - **Температуры пресетов**: Home, Comfort, Sleep, Away, Boost.
+4. Нажмите **Подтвердить** и привяжите созданное устройство к соответствующей комнате (Area).
 
-This project is under the MIT license.
+### Шаг 2: Добавление исполнительных устройств
+На карточке созданного термостата перейдите к добавлению подчинённых устройств:
 
-[commits-shield]: https://img.shields.io/github/commit-activity/y/USER_NAME/smart_thermostat.svg
-[commits]: https://github.com/USER_NAME/smart_thermostat/commits/main
-[hacs]: https://hacs.xyz
-[hacsbadge]: https://img.shields.io/badge/HACS-Custom-orange.svg
-[license-shield]: https://img.shields.io/github/license/USER_NAME/smart_thermostat.svg
-[releases-shield]: https://img.shields.io/github/release/USER_NAME/smart_thermostat.svg
-[releases]: https://github.com/USER_NAME/smart_thermostat/releases
+* **Добавить радиатор**:
+  - Укажите физическую термоголовку (`climate.*`).
+  - Укажите датчик положения штока (`sensor.*`).
+  - Задайте лимит открытия (`max_position`), зону нечувствительности (`deadband`) и задержку между командами (`hold_off`, рек. 60 сек).
+* **Добавить кулер**:
+  - Укажите исполнительное устройство (`light.*`, `fan.*` или `number.*`).
+  - Задайте порог старта (`min_speed`, например 20%) и максимальную скорость (`max_speed`).
+
+---
+
+## ⚙️ Настройка коэффициентов ПИД-регулятора
+
+На карточке устройства термостата доступны регуляторы для подстройки в реальном времени (без перезагрузки интеграции):
+
+| Параметр | Описание | Рекомендуемое начальное значение |
+| :--- | :--- | :--- |
+| **$K_p$** | Пропорциональный коэффициент. Реагирует на текущую величину ошибки. | `150.0` – `250.0` |
+| **$K_i$** | Интегральный коэффициент. Устраняет статическую ошибку с течением времени. | `0.05` – `0.2` |
+| **$K_d$** | Дифференциальный коэффициент. Реагирует на скорость изменения температуры, предотвращая перегрев. | `5.0` – `20.0` |
+| **`d_filter`** | Коэффициент сглаживания фильтра низких частот производной ($0.0 \dots 0.99$). | `0.8` – `0.9` |
+| **`error_deadband`** | Зона нечувствительности по температуре (°C). Если ошибка меньше, интеграл не накапливается. | `0.005` – `0.02` |
+
+---
+
+
+## 📄 Лицензия
+
+Проект распространяется под лицензией [MIT License](LICENSE).
