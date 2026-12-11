@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.1.0-beta.1 (2026-12-11)
+
+### Features
+
+- New Release
+  ([`97881a2`](https://git.darkmode.duckdns.org/sirmrak/smart_thermostat/commit/97881a2254124f5c43660bf888003064a8c3a8e4))
+
+
 ## v1.0.0 (2026-12-11)
 
 
