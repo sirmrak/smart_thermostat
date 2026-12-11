@@ -1,0 +1,222 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Create Room Thermostat",
+        "description": "Configure a virtual room thermostat with PID regulation.",
+        "data": {
+          "name": "Room / Thermostat Name",
+          "temp_sensors": "Room Temperature Sensors",
+          "hvac_modes": "Supported HVAC Modes",
+          "min_temp": "Minimum Target Temperature (°C)",
+          "max_temp": "Maximum Target Temperature (°C)",
+          "target_temp_step": "Temperature Step (°C)",
+          "log_level": "Log Level",
+          "preset_home": "Preset: Home (°C)",
+          "preset_comfort": "Preset: Comfort (°C)",
+          "preset_sleep": "Preset: Sleep (°C)",
+          "preset_away": "Preset: Away (°C)",
+          "preset_boost": "Preset: Boost (°C)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Thermostat",
+        "description": "Update thermostat parameters.",
+        "data": {
+          "name": "Room / Thermostat Name",
+          "temp_sensors": "Room Temperature Sensors",
+          "hvac_modes": "Supported HVAC Modes",
+          "min_temp": "Minimum Target Temperature (°C)",
+          "max_temp": "Maximum Target Temperature (°C)",
+          "target_temp_step": "Temperature Step (°C)",
+          "log_level": "Log Level",
+          "preset_home": "Preset: Home (°C)",
+          "preset_comfort": "Preset: Comfort (°C)",
+          "preset_sleep": "Preset: Sleep (°C)",
+          "preset_away": "Preset: Away (°C)",
+          "preset_boost": "Preset: Boost (°C)"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hvac_modes_option": {
+      "options": {
+        "both": "Heat & Cool",
+        "heat_only": "Heat only",
+        "cool_only": "Cool only"
+      }
+    }
+  },
+  "config_subentries": {
+    "radiator": {
+      "entry_type": "Radiator",
+      "initiate_flow": {
+        "user": "Add radiator",
+        "reconfigure": "Reconfigure radiator"
+      },
+      "flow_title": "Add radiator",
+      "step": {
+        "user": {
+          "title": "Add Radiator",
+          "description": "Bind a physical TRV actuator to this Thermostat.",
+          "data": {
+            "name": "Radiator Name",
+            "physical_trvs": "Physical TRV Entity",
+            "position_sensor": "Valve Position Sensor",
+            "max_position": "Maximum Position Limit (%)",
+            "deadband": "Position Deadband (%)",
+            "step": "TRV Temperature Step (°C)",
+            "hold_off": "Hold-off Time (seconds)",
+            "debounce": "Debounce Time (seconds)",
+            "log_level": "Log Level"
+          }
+        },
+        "reconfigure": {
+          "title": "Reconfigure Radiator",
+          "description": "Update radiator parameters.",
+          "data": {
+            "name": "Radiator Name",
+            "physical_trvs": "Physical TRV Entity",
+            "position_sensor": "Valve Position Sensor",
+            "max_position": "Maximum Position Limit (%)",
+            "deadband": "Position Deadband (%)",
+            "step": "TRV Temperature Step (°C)",
+            "hold_off": "Hold-off Time (seconds)",
+            "debounce": "Debounce Time (seconds)",
+            "log_level": "Log Level"
+          }
+        }
+      }
+    },
+    "cooler": {
+      "entry_type": "Cooler / Fan",
+      "initiate_flow": {
+        "user": "Add cooler",
+        "reconfigure": "Reconfigure cooler"
+      },
+      "flow_title": "Add cooler",
+      "step": {
+        "user": {
+          "title": "Cooler / Fan Setup",
+          "description": "Direct PWM speed control driven by PID output (supports light, fan, number).",
+          "data": {
+            "name": "Cooler Name",
+            "actuator_entity": "Actuator Entity (Light/Fan/Number)",
+            "min_speed": "Min Start Speed (%)",
+            "max_speed": "Max Speed Limit (%)",
+            "hold_off": "Hold-off Time (seconds)",
+            "deadband": "Speed Deadband (%)",
+            "log_level": "Log Level"
+          }
+        },
+        "reconfigure": {
+          "title": "Reconfigure Cooler",
+          "description": "Update cooler PWM parameters.",
+          "data": {
+            "name": "Cooler Name",
+            "actuator_entity": "Actuator Entity (Light/Fan/Number)",
+            "min_speed": "Min Start Speed (%)",
+            "max_speed": "Max Speed Limit (%)",
+            "hold_off": "Hold-off Time (seconds)",
+            "deadband": "Speed Deadband (%)",
+            "log_level": "Log Level"
+          }
+        }
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "master_thermostat": {
+        "name": "Thermostat"
+      }
+    },
+    "switch": {
+      "manual_mode": {
+        "name": "Manual Mode"
+      },
+      "slave_enabled": {
+        "name": "Enabled"
+      }
+    },
+    "number": {
+      "manual_position": {
+        "name": "Manual Position"
+      },
+      "kp": {
+        "name": "Kp (Proportional)"
+      },
+      "ki": {
+        "name": "Ki (Integral)"
+      },
+      "kd": {
+        "name": "Kd (Derivative)"
+      },
+      "error_deadband": {
+        "name": "PID Error Deadband"
+      },
+      "max_position": {
+        "name": "Max Position Limit"
+      },
+      "min_speed": {
+        "name": "Min Start Speed"
+      },
+      "max_speed": {
+        "name": "Max Speed Limit"
+      },
+      "deadband": {
+        "name": "Deadband"
+      },
+      "step": {
+        "name": "Nudge Temperature Step"
+      },
+      "hold_off": {
+        "name": "Nudge Hold-off Time"
+      },
+      "debounce": {
+        "name": "Debounce Time"
+      }
+    },
+    "sensor": {
+      "temperature_error": {
+        "name": "Temperature Error"
+      },
+      "p_term": {
+        "name": "PID P-Term"
+      },
+      "i_term": {
+        "name": "PID I-Term"
+      },
+      "d_term": {
+        "name": "PID D-Term"
+      },
+	  "d_filter": {
+        "name": "D-term Filter Coefficient"
+      },
+      "pid_output": {
+        "name": "PID Output"
+      },
+      "current_position": {
+        "name": "Current Position / Speed"
+      },
+      "effective_target_position": {
+        "name": "Target Position / Speed"
+      },
+      "position_error": {
+        "name": "Position Error"
+      },
+      "current_offset": {
+        "name": "Current Temperature Offset"
+      },
+      "last_command_age": {
+        "name": "Last Command Age"
+      }
+    },
+    "binary_sensor": {
+      "is_actuating": {
+        "name": "Is Actuating"
+      }
+    }
+  }
+}
