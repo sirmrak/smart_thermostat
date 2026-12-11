@@ -7,5 +7,6 @@
   "documentation": "https://github.com/sirmrak/smart_thermostat",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/sirmrak/smart_thermostat/issues",
+  "requirements": [],
   "version": "1.1.0-beta.3"
 }
