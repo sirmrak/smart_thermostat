@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.1.0-beta.4 (2026-12-11)
+
+### Bug Fixes
+
+- Manifest
+  ([`b1e79fd`](https://git.darkmode.duckdns.org/sirmrak/smart_thermostat/commit/b1e79fd55f8e6265c5a60c34bfd7808127b3203c))
+
+
 ## v1.1.0-beta.3 (2026-12-11)
 
 ### Bug Fixes
