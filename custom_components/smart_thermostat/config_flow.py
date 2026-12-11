@@ -1,4 +1,4 @@
-"""Config flow for Smart Thermostat: Thermostat is Root Entry, Actuators are Subentries."""
+"""Config flow for Smart Thermostat: Thermostat is Root Entry, Actuators are Subentries. New"""
 from __future__ import annotations
 
 import logging
