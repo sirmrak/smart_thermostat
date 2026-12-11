@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.1.0-beta.2 (2026-12-11)
+
+### Bug Fixes
+
+- Homeassistant
+  ([`2f5c89c`](https://git.darkmode.duckdns.org/sirmrak/smart_thermostat/commit/2f5c89c7a027cb7406a434a9862e75c0332b5d2d))
+
+
 ## v1.1.0-beta.1 (2026-12-11)
 
 ### Features
